@@ -1,0 +1,8 @@
+{
+  "ticker": "HD",
+  "cik": "0000354950",
+  "filings": [
+    {"fy": 2022, "period_end": "2023-01-29", "filed": "2023-03-15", "url": "https://www.sec.gov/Archives/edgar/data/354950/000035495023000059/hd-20230129.htm"},
+    {"fy": 2023, "period_end": "2024-01-28", "filed": "2024-03-13", "url": "https://www.sec.gov/Archives/edgar/data/354950/000035495024000062/hd-20240128.htm"}
+  ]
+}
