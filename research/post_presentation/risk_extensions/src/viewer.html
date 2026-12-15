@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>10-K risk forecasting | Model comparisons</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f8;color:#1a2c41;font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+main{max-width:1140px;margin:auto;padding:30px 28px}header{background:#102743;color:white}header main{padding-top:28px;padding-bottom:28px}
+h1{font:500 clamp(29px,4.3vw,49px)/1.1 Georgia,serif;letter-spacing:-1px;margin:10px 0}
+h2{font-size:20px;margin:0 0 5px;letter-spacing:-.35px}p{margin:6px 0 12px}header p{color:#bfd2e8;margin-bottom:0}
+small,label{font-size:12px;font-weight:650;letter-spacing:.7px;text-transform:uppercase}
+small{color:#a3ddd5}label{color:#49627e}select{display:block;margin-top:6px;font:500 15px system-ui;padding:10px;border:1px solid #c5d2df;border-radius:6px;background:white;color:#182f49;width:100%}
+form,.split{display:grid;grid-template-columns:1fr 1fr;gap:18px}form{margin-bottom:18px}
+section{border:1px solid #dce4ec;border-radius:10px;background:white;padding:21px;margin-bottom:16px}
+.hint{font-size:14px;color:#52677a}table{width:100%;font-size:14px;font-variant-numeric:tabular-nums;border-collapse:collapse;white-space:nowrap}
+td,th{padding:11px 8px;text-align:right;border-bottom:1px solid #e5eaf0}
+td:first-child,th:first-child{text-align:left}tr:last-child td{border:none}
+th{color:#52677a;font-weight:550;font-size:13px}.scroll{overflow:auto}
+.good{color:#007565}.bad{color:#a44422}.bar{width:130px;position:relative;height:14px;background:#f3f5f9;margin:auto}
+.bar:after{content:"";position:absolute;left:50%;border-left:1px solid #8499ad;top:-2px;bottom:-2px}.bar i{position:absolute;height:100%;top:0}
+.call{margin-top:16px;border-left:3px solid #467795;background:#f1f6fb;padding:11px 15px;font-size:14px}
+details{border-top:1px solid #dbe2eb;margin-top:12px;padding:12px 0}summary{font-weight:600;cursor:pointer}
+a{color:#215479}#cases{max-height:420px}#cases th{position:sticky;top:0;background:white}
+#cohort{max-width:340px;margin-bottom:18px}#notes{padding:0 3px}
+@media(max-width:730px){.split,form{display:block}select{margin-bottom:12px}main{padding:16px 14px}section{padding:16px}}
+</style></head>
+<body><header><main><small>IEDA4000H &nbsp; / &nbsp; 10-K disclosure research &nbsp; / &nbsp; 11 Dec 2026 price cutoff</small>
+<h1>Do event details improve risk forecasts?</h1>
+<p>Each comparison holds the forecast date, target and companies fixed. The four groups are evaluated separately.</p>
+</main></header><main>
+<form>
+<label>Forecast target<select id="task">
+<option value="down">Downside volatility</option><option value="total">Total stock volatility</option>
+<option value="idio">Market residual volatility · 63-day beta</option><option value="idio126">Market residual volatility · 126-day beta</option>
+<option value="spike150">Spike probability · 1.50×</option><option value="spike125">Spike probability · 1.25×</option><option value="spike200">Spike probability · 2.00×</option>
+<option value="relative">Stock minus SPY volatility change</option></select></label>
+<label>Information available<select id="h">
+<option value="refresh">Close of day 21 → days 22–63</option><option value="later">At filing → days 22–63</option>
+<option value="first">At filing → days 1–21</option></select></label></form>
+<section><h2 id="heading">Increment from event severity and type</h2><p id="unit" class="hint"></p>
+<div id="panel" class="scroll"></div><div id="answer" class="call"></div>
+<p class="hint">Positive values mean lower forecast error. All bars share the same scale within the selected comparison. These are retrospective results.</p></section>
+<section><h2>Which part of the model helps?</h2>
+<p class="hint">Select a group to compare alternative inputs and a second price benchmark. Values use the loss metric shown above.</p>
+<select id="cohort" aria-label="Review group"><option value="Offcycle">June–November 2026 issuers</option><option value="FY26">Dow issuer FY2026</option><option value="Feb">February 2026 issuers</option><option value="Dow">Earlier Dow filings</option></select>
+<div id="models" class="scroll"></div>
+<p id="mixnote" class="hint"></p>
+<details><summary>Inspect each filing pair</summary><p class="hint">Realized values and forecasts are annualized percentage points or probabilities. Stage 0 covers both No and Review. The decision column distinguishes them.</p>
+<div id="cases" class="scroll"></div></details>
+</section>
+<div id="notes"><h2>How to interpret the evidence</h2>
+<p>The original Dow test uses the later 49 of 119 valid pairs. The other groups were excluded from training. Some 2026 windows are still open. Overlapping dates limit independent evidence. None of the 36 main extension tests clears the family correction.</p>
+<p class="hint">The earlier 4.97% decline in short-term error uses the original evidence rule and the relative volatility target. Select the last target and inspect the legacy row. It is a different comparison from the default downside test.</p>
+<p><a href="../README.md">Study notes</a> &nbsp; / &nbsp; <a href="scores.csv">All scores</a> &nbsp; / &nbsp; <a href="sensitivity.csv">Robustness</a> &nbsp; / &nbsp; <a href="pending.csv">Open windows</a></p></div>
+</main><script>
+const data=/*SCORES*/,obs=/*CASES*/;
+const $=s=>document.getElementById(s), names={Dow:"Earlier Dow",FY26:"Dow FY2026",Feb:"February 2026",Offcycle:"June–November 2026"};
+const table=(cols,body)=>'<table><thead><tr>'+cols.map(a=>'<th>'+a+'</th>').join('')+'</tr></thead><tbody>'+body.map(row=>'<tr>'+row.map(a=>'<td>'+a+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+const pc=a=>'<b class="'+(a<0?'bad':'good')+'">'+(a>0?'+':'')+a.toFixed(2)+'%</b>';
+function render(){
+ let t=$('task').value;
+ if(t==='relative')$('h').value='first';
+ $('h').disabled=t==='relative';
+ let h=$('h').value,k=t+'_'+h,d=data[k],g=$('cohort').value,bin=t.startsWith('spike');
+ let f=x=>x.toFixed(bin?5:3), gain=(m,b)=>100*(1-m/b);
+ let stats=Object.keys(names).map(a=>{let x=d[a];return [a,x.price[1],x.price[0],x.combined[0],gain(x.combined[0],x.price[0]),x.price[2]]});
+ let limit=Math.max(1,...stats.map(x=>Math.abs(x[4])));
+ $('unit').textContent=bin?'Brier score measures the squared error of a probability. A spike exceeds or meets the displayed multiple of pre-filing volatility.':'Mean absolute error in annualized volatility percentage points. Smaller values indicate closer forecasts.';
+ $('panel').innerHTML=table(['Group','Pairs',...(bin?['Spikes']:[]),'Price','Price + events','Error reduction',''],stats.map(([a,n,b,m,v,s])=>{
+ let w=Math.abs(v)/limit*50;return [names[a],n,...(bin?[s]:[]),f(b),f(m),pc(v),'<div class="bar"><i style="background:'+(v<0?'#cf7246':'#138679')+';left:'+(v<0?50-w:50)+'%;width:'+w+'%"></i></div>']}));
+ let n=stats.filter(x=>x[4]>0).length;
+ $('answer').textContent='Event details reduce error in '+n+' of 4 groups. '+(bin?'A group with no observed spikes cannot test whether the model ranks spikes correctly.':t==='down'?'Downside volatility counts losses only and assigns zero to other days.':t.startsWith('idio')?'The SPY hedge ratio is fixed before the filing. Industry effects can remain.':t==='relative'?'The short target subtracts the change in SPY volatility from the change in stock volatility.':'Total volatility measures the size of daily price fluctuations in either direction.');
+ let r=d[g],mods=[['price','Price reference'],['labels','Decision only'],['severity','Stage and monetary detail'],['types','Event categories'],['combined','Stage, amount and categories'],['by_type','Stage by category'],['strict','Exclude weak events'],['text','General text changes'],['text_plus','Text and events','text'],['legacy_calm','Legacy evidence when VIX < 20'],['mix','Alternative price model'],['mix_plus','Alternative price model and events','mix']];
+ $('models').innerHTML=table(['Inputs','Comparator','Reference loss','Model loss','Error reduction'],mods.map(([a,title,b='price'])=>[title,{price:'Price',text:'Text',mix:'Alt. price'}[b],f(r[b][0]),f(r[a][0]),a===b?'—':pc(gain(r[a][0],r[b][0]))]));
+ $('mixnote').textContent='Alternative price model: '+(t==='relative'||(t==='total'&&h!=='first')?'equal weights for the prior forecast, a robust estimate and a historical anchor.':bin?'average of the fitted probability and the historical event rate.':'average of the fitted level and the recent realized level.');
+ $('cases').innerHTML=table(['Case','Decision','Stage','Actual','Price','Price + events'],obs[k].filter(x=>x[0]===g).map(x=>[x[1],x[2],x[3],...x.slice(4).map(y=>f(y*(bin?1:100)))]));
+}
+for(let id of ['task','h','cohort'])$(id).onchange=render;render();
+</script></body></html>

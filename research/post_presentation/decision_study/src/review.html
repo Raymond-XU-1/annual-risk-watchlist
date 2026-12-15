@@ -1,0 +1,96 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evidence Review | IEDA4000H</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f6;color:#122d3d;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}header{background:#0d293b;color:white}main,.wrap{max-width:1460px;margin:auto;padding:0 28px}header .wrap,.line,.tools,.controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.line,header .wrap{justify-content:space-between}.wrap{min-height:68px}strong{font-size:19px}.wrap span{margin-left:20px;color:#9ddbc9;font-weight:500;font-size:14px}
+button,.button,select,input,textarea{font:inherit;color:inherit;background:white;border:1px solid #c3d2d9;border-radius:6px;padding:8px 12px;min-width:0}button,select,.button{cursor:pointer;font-size:14px;font-weight:600}.button,button{color:#163d50}button:disabled{opacity:.5;cursor:default}.go{color:white;background:#00695d;border-color:#00695d}.top{padding:20px 0 16px}h1,h2,p{margin:0}h1{font:500 34px/1.15 Georgia,serif;letter-spacing:-.8px;margin:0 0 8px}h2{font-size:18px}small,.note{color:#526b79;font-size:13px}.note{margin:7px 0}.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}.two>section,.controls{border:1px solid #d5e0e4;border-radius:10px;background:white;padding:15px;min-width:0}.controls{margin-bottom:14px}.controls input{flex:1;min-width:130px}.text{height:36vh;min-height:230px;overflow-y:auto;background:#f7f9fa;border-radius:4px;padding:10px 14px;margin-top:12px;font:16px/1.55 Georgia,serif;overflow-wrap:anywhere}.text p{margin:7px 0 13px}.text small{display:inline-block;color:#587381;vertical-align:top;width:40px;font:11px/2.2 -apple-system,sans-serif;user-select:none}.text mark{background:#fae4ac}textarea{width:100%;resize:vertical;font-size:14px;display:block;margin-top:8px}a{color:#00695d}summary{cursor:pointer}footer{padding:14px 0 30px;color:#496674;font-size:13px}.field{display:grid;gap:5px;font-size:13px;font-weight:650;min-width:130px}.form{display:grid;grid-template-columns:1fr 1fr 3fr auto;gap:14px;align-items:end;margin:15px 0}.form textarea{margin:0}#status{color:#075f51;font-weight:600}.seek{border:0;background:#e3f4ef;color:#006357}.info{color:#466372;background:white;border-left:3px solid #5aa695;padding:10px 14px;font-size:14px;margin-top:12px}#counter{color:#94ecce}.focus{margin-top:12px}select{max-width:100%}
+@media(max-width:940px){.form{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}.wrap,main{padding:0 14px}.text{height:30vh}.wrap span{display:block;margin:0}.wrap{padding:12px}.top{gap:14px}}
+</style>
+<header><div class="wrap"><strong>Evidence Review <span>Item 1A &nbsp; / &nbsp; Private worksheet</span></strong><div class="tools"><b id="counter"></b><label class="button">Load draft<input type="file" id="import" accept=".json" hidden></label><button id="download">Export JSON</button></div></div></header>
+<main>
+<div class="top line"><div><h1>Did the same risk lead to a new consequence?</h1><p class="note">A preselected sample of 24 annual comparisons. This page contains the source texts only. Prior judgments, model scores and prices are excluded.</p></div>
+<div class="tools"><button id="prev">←</button><select id="case" aria-label="Case"></select><button id="next">→</button></div></div>
+<div class="controls"><b>Search both filings</b><input id="query" placeholder="Try a term, then a synonym" type="search" autocomplete="off"><span id="matches"></span><button id="reset">Show full text</button></div>
+<div class="two">
+<section><div class="line"><h2 id="h0"></h2><a id="link0" target="_blank" rel="noopener">SEC filing ↗</a></div>
+<div class="text" id="text0"></div><div class="line focus"><small>Highlight a single passage above.</small><button class="seek" id="pick0">Use earlier quote</button></div>
+<textarea id="quote0" rows="2" placeholder="Exact earlier evidence" aria-label="Earlier evidence"></textarea></section>
+<section><div class="line"><h2 id="h1"></h2><a id="link1" target="_blank" rel="noopener">SEC filing ↗</a></div>
+<div class="text" id="text1"></div><div class="line focus"><small>Highlight a single passage above.</small><button class="seek" id="pick1">Use later quote</button></div>
+<textarea id="quote1" rows="2" placeholder="Exact later evidence" aria-label="Later evidence"></textarea></section>
+</div>
+<div class="info"><b>Yes</b> requires a newly confirmed company consequence corresponding to a prior possible risk. Check the earlier filing for a prior occurrence. <b>No</b> means the search found no qualifying transition. Use <b>Review</b> if the match, timing or company effect remains unclear. Select quotes from both years for every decision. Record your search terms and reasoning.</div>
+<div class="form">
+<label class="field">Your decision<select id="verdict"><option value="">Choose…</option><option value="yes">Yes</option><option value="no">No</option><option value="review">Review</option></select></label>
+<label class="field">Seen an answer before?<select id="seen"><option value="">Choose…</option><option value="yes">Yes</option><option value="no">No</option><option value="unsure">Unsure</option></select></label>
+<label class="field">Reason and search terms<textarea id="why" rows="2" placeholder="Why does the pair meet or fail the rule?"></textarea></label>
+<button id="save" class="go">Check and save</button></div>
+<div id="status" role="status" aria-live="polite"></div><footer>Export your draft before leaving. The page tries to retain it in this browser. Exported files can be loaded again. For private course review only. No data is sent to a server by this page.</footer>
+</main>
+<script>
+const source=/*DATA*/;
+const $=id=>document.getElementById(id), f=source.records, key='ieda4000h-review-20261213-v1',fields=['quote0','quote1','verdict','seen','why'];
+let notes={},i=0;
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const raw=(r,n)=>source.text[n?r.later:r.earlier];
+function validate(r,x){
+ if(!x||!['yes','no','review'].includes(x.verdict)||!['yes','no','unsure'].includes(x.seen)||!x.why?.trim())return 'Record your decision, prior exposure and reason.';
+ for(let n=0;n<2;n++){const q=x['quote'+n]?.trim();if(!q||!raw(r,n).includes(q))return 'Use an exact '+(n?'later':'earlier')+' quote from this filing.'}
+ return '';
+}
+function info(s){$('status').textContent=s}
+function counts(){
+ $('counter').textContent=f.filter(r=>notes[r.id]?.saved&&!validate(r,notes[r.id])).length+' / 24 checked';
+ for(let k=0;k<f.length;k++)$('case').options[k].textContent=(notes[f[k].id]?.saved?'✓ ':'')+f[k].id+'   '+f[k].case;
+}
+function persist(){try{localStorage.setItem(key,JSON.stringify(notes));return true}catch{return false}}
+function draft(){
+ let r=f[i],x={id:r.id,case:r.case};for(let k of fields)x[k]=$(k).value;notes[r.id]=x;counts();if(!persist())info('Storage unavailable. Export a JSON copy before leaving.');else info('Draft changed. Check and save when ready.')
+}
+function draw(){
+ const term=$('query').value.trim().toLowerCase(),hits=[];
+ for(let n=0;n<2;n++){
+  const box=$('text'+n),lines=raw(f[i],n).split(/\r?\n/);let h=[];
+  lines.forEach((line,j)=>{if(!line.trim())return;const at=line.toLowerCase().indexOf(term);if(at<0)return;
+   let t=term?esc(line.slice(0,at))+'<mark>'+esc(line.slice(at,at+term.length))+'</mark>'+esc(line.slice(at+term.length)):esc(line);
+   h.push('<p><small>'+String(j+1).padStart(3,'0')+'</small><span>'+t+'</span></p>')});
+  hits.push(h.length);box.innerHTML=h.join('')||'<p>No matching lines. Try a different term.</p>';box.scrollTop=0;
+ }
+ $('matches').textContent=hits.join(' / ')+' lines';
+}
+function load(j){
+ i=j;$('case').value=String(i);let r=f[i],v=notes[r.id]||{};
+ for(let k of fields)$(k).value=v[k]||'';
+ for(let n=0;n<2;n++){$('h'+n).textContent=(n?'Later':'Earlier')+' filing   /   '+(n?r.second:r.first);$('link'+n).href=n?r.link2:r.link1}
+ $('query').value='';draw();info(v.saved?'Checked locally. Export a copy before leaving.':'');counts();$('prev').disabled=!i;$('next').disabled=i===f.length-1;
+}
+for(let j=0;j<f.length;j++)$('case').add(new Option('',String(j)));
+for(let n=0;n<2;n++)$('pick'+n).onclick=()=>{
+ const s=window.getSelection(),q=s.toString().trim();if(!q||!$('text'+n).contains(s.anchorNode)||!raw(f[i],n).includes(q)){info('Select one exact passage in the corresponding text.');return}
+ $('quote'+n).value=q;draft();
+};
+$('query').oninput=draw;$('reset').onclick=()=>{$('query').value='';draw()};
+$('case').onchange=()=>load(+$('case').value);$('prev').onclick=()=>load(i-1);$('next').onclick=()=>load(i+1);
+for(let k of fields)$(k).oninput=draft;
+$('save').onclick=()=>{
+ draft();const r=f[i],v=notes[r.id],err=validate(r,v);if(err){info(err);return}
+ v.saved=new Date().toISOString();counts();info(persist()?'Both passages matched. Judgment saved locally.':'Quotes matched. Export JSON now to retain your work.');
+};
+$('download').onclick=()=>{
+ const b=new Blob([JSON.stringify({version:key,records:Object.values(notes)},null,2)],{type:'application/json'});
+ let a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='IEDA4000H_review.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+};
+$('import').onchange=async ev=>{
+ try{const file=ev.target.files[0];if(!file)return;let data=JSON.parse(await file.text());
+ if(data.version!==key||!Array.isArray(data.records))throw Error('format');
+ const copy={...notes};let added=0;
+ for(let x of data.records){
+  let r=f.find(a=>a.id===x.id&&a.case===x.case);
+  if(!r||fields.some(k=>typeof x[k]!=='string')||(x.saved&&validate(r,x)))throw Error('record');
+  if(!copy[x.id]){copy[x.id]=x;added++}
+ }
+ notes=copy;persist();load(i);info(added+' drafts loaded. Existing work was preserved.');ev.target.value='';
+ }catch{info('Could not load this draft. Select an unmodified export from this worksheet.')}
+};
+try{notes=JSON.parse(localStorage.getItem(key))||{}}catch{}
+load(0);
+</script></html>

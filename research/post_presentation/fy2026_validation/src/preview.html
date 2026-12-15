@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FY2026 | Filing evidence and volatility</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#162e45;background:#f4f6f8;font:16px/1.45 system-ui,sans-serif}main{max-width:1050px;margin:28px auto;padding:0 24px}header{padding:25px 28px;background:#112e4b;color:white;border-radius:12px}header div{color:#9edfd7;letter-spacing:2px;font-size:.8rem;font-weight:650}h1{margin:.45em 0;font:600 1.9rem/1.15 system-ui}header p{margin:0;color:#dbe5ec}.bar{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin:20px 0}
+label{font-weight:550;font-size:.85rem}select,button{display:block;background:white;color:inherit;border:1px solid #b3c4d3;font:inherit;border-radius:6px;padding:9px 13px;margin-top:5px;cursor:pointer}button{font-size:.88rem;background:#123953;color:white}
+#kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(136px,1fr));gap:12px}#kpi div{background:white;padding:14px;border-radius:8px;border-top:3px solid #5483aa;font-size:14px}b{display:block;font-size:1.66rem;font-weight:620}
+.plus{color:#006454}.minus{color:#a04225}.scroll{overflow:auto;background:white;border-radius:8px}table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:.92rem}td,th{padding:10px 14px;border-bottom:1px solid #e6ebf1;text-align:right;font-variant-numeric:tabular-nums}th{background:#e5ecf4}td:first-child,th:first-child{text-align:left;font-weight:650}a{color:#174b78}small{display:block;margin:16px 0;color:#42586a}#status{margin:16px 0}
+</style>
+<main><header><div>IEDA4000H &nbsp; / &nbsp; FY2026 VALIDATION</div>
+<h1>Does the 4.97% forecast improvement repeat?</h1>
+<p>Days 1–21 after filing. The target is the change in stock volatility minus the change in SPY volatility. Results are in annualized percentage points.</p></header>
+<section class="bar">
+<label>Adjustment<select id="model"></select></label><label>Window<select id="cohort"><option value="">All scored FY2026 filings</option><option value="2026-03-02">Filed after March 2</option><option value="2026-03-31">Filed after March 31</option></select></label>
+<label>Omit issuer<select id="omit"></select></label><button id="reset">Reset</button></section>
+<section id="kpi" aria-live="polite"></section><p id="status"></p>
+<div class="scroll"><table><thead><tr><th>Issuer</th><th>Filing date</th><th>VIX</th><th>Verdict</th><th>Price model</th><th>Adjusted</th><th>Observed</th><th>Error saved</th></tr></thead><tbody id="cases"></tbody></table></div>
+<small>Positive savings mean smaller absolute errors. The previous 49 filings were already used in research. Only the original rule is the headline replication. Every change above is a sensitivity check. The nine outcomes form four groups of overlapping windows.</small>
+<small>Prices through 11 December 2026. Disney has 17 of 21 sessions. The Home Depot filing is issuer FY2025. Both records are separate from this table. The <a href="scores.csv">full scores</a> also cover the primary stock-volatility target for days 22–63.</small>
+</main><script>
+const [menu,rows]=/*INSERT*/;
+const el=id=>document.getElementById(id),fmt=n=>Number(n).toFixed(3),color=x=>x>1e-8?'plus':x< -1e-8?'minus':'';
+for(const [k,v] of Object.entries(menu))el('model').add(new Option(v,k));
+el('omit').add(new Option('None',''));
+for(const r of rows)el('omit').add(new Option(r.ticker,r.ticker));
+function render(){
+let method=el('model').value,g=rows.filter(x=>x.date>el('cohort').value&&x.ticker!==el('omit').value),a=0,b=0,n=0,ties=0;
+el('cases').innerHTML=g.map(x=>{
+const y=100*x.short,p=100*x.price,z=100*x[method],aa=Math.abs(p-y),bb=Math.abs(z-y),d=aa-bb;
+a+=aa;b+=bb;n+=d>1e-8;ties+=Math.abs(d)<1e-8;
+return '<tr>'+[x.ticker,x.date,(+x.vix).toFixed(2),x.verdict,fmt(p),fmt(z),fmt(y)].map(t=>'<td>'+t+'</td>').join('')+'<td class="'+color(d)+'">'+fmt(d)+'</td></tr>'
+}).join('');
+const gain=100*(a-b)/a;
+el('kpi').innerHTML=[['Filings',g.length],['Price MAE',fmt(a/g.length)],['Adjusted MAE',fmt(b/g.length)],['MAE reduction',gain.toFixed(2)+'%'],['Better / Worse / Tied',n+' / '+(g.length-n-ties)+' / '+ties]].map(([k,v],i)=>'<div>'+k+'<b class="'+(i===3?color(gain):'')+'">'+v+'</b></div>').join('');
+el('status').textContent=(method==='gate_20'&&g.length===9?'Locked test. ':'Exploratory selection. ')+(gain>=0?'Average absolute error fell by ':'Average absolute error rose by ')+fmt(Math.abs(a-b)/g.length)+' points.';
+}
+for(let id of ['model','cohort','omit'])el(id).onchange=render;
+el('reset').onclick=()=>{el('model').value='gate_20';el('cohort').value='';el('omit').value='';render()};
+render();
+</script></html>

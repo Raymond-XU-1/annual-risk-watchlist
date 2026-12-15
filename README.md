@@ -1,69 +1,64 @@
-# Annual risk watchlist
+<h1 align="center">Filing Risk Review</h1>
+<p align="center">Compare two annual reports, find evidence of a financial consequence and test whether it changes a forecast.</p>
+<p align="center">
+  <a href="https://raymond-xu-1.github.io/annual-risk-watchlist/"><strong>Explore the results ↗</strong></a> &nbsp; | &nbsp;
+  <a href="docs/walkthrough.md">Run a filing review</a> &nbsp; | &nbsp;
+  <a href="docs/input-guide.md">Bring your own inputs</a> &nbsp; | &nbsp;
+  <a href="docs/experiments.md">Experiment index</a> &nbsp; | &nbsp;
+  <a href="NOTICE.md">Rights and contact</a>
+</p>
 
-An analyst preparing for an earnings call can compare consecutive 10-Ks, check what management says about a risk and trace reported figures to the accounts. This component produces an English watchlist with supporting quotations, financial metrics and follow-up questions. The separate forecasting study uses Item 1A across companies. No price feed or broker account is needed here.
+[![Aggregate study with interactive reading budgets and forecast comparisons](docs/assets/explorer.png)](https://raymond-xu-1.github.io/annual-risk-watchlist/)
 
-## Try the checker offline
+**Would you still ask about tariff costs if overall gross margin rose?** An analyst who checks the product line separately may find a different trend. The [Annual Risk Watchlist](skills/annual-risk-watchlist/SKILL.md) connects a warning in Item 1A of a 10-K to management's explanation in Item 7 and financial evidence in Item 8. The experiments ask whether those clues also help allocate reading time or improve volatility estimates.
 
-Start in this directory. Use Python 3.10 or later. The checker and its synthetic self-test use the standard library.
+| Research question | Historical finding | Test it |
+|---|---|---|
+| **1. Financial risk assessment** — Has a previously possible risk affected the company? | 150 filings, 119 consecutive pairs. Of these, 55 were marked Yes, 51 No and 13 Review. | [Check a filing pair](docs/walkthrough.md) |
+| **2A. Filing prioritization** — What would an analyst read first? | With 20 slots and a word limit, the disclosure ranking found 12 positive cases. Two simple alternatives each found nine. Removing the word limit erased the lead over changed sentences. | [Change the budget](https://raymond-xu-1.github.io/annual-risk-watchlist/#queue) |
+| **2B. Volatility forecasting** — How much did the evidence add? | The full first-month model revision reduced mean absolute error by 10.56%. Event indicators alone contributed 0.24% against the revised price model. The original consensus policy underperformed the benchmark on 55 external firms. | [Compare the models](https://raymond-xu-1.github.io/annual-risk-watchlist/#forecast) |
+
+## Run it locally
+
+Clone this repository or extract the source ZIP. From its root, run the evidence checks and build the aggregate website. These commands need only Python 3.11+.
 
 ```sh
 python3 -B scripts/self_test.py
+python3 -B scripts/verify_explorer.py --build ../study.html
 ```
 
-The test creates fictional inputs in a temporary directory. It accepts two valid workflows and rejects 11 invalid cases, including a missing baseline, fabricated evidence and altered amounts. It checks the software. A separate WorkSwarm run demonstrates the agent.
+Open `../study.html` in a browser. The verifier tests six forecast panels, 63 policy comparisons and seven changes in forecast error. Use a new output path for each build.
 
-## Prepare the Home Depot example
+### Run all three phases on a small example
 
-Download the original annual filing documents from SEC EDGAR. Create `raw/` and save the linked HTML files there using the filenames below. Use the filing HTML with inline XBRL, since viewer wrappers and PDFs lack the expected data structure.
-
-| Fiscal year | Period end | Filing date | File |
-|---|---|---|---|
-| 2022 | 2023-01-29 | 2023-03-15 | [hd-20230129.htm](https://www.sec.gov/Archives/edgar/data/354950/000035495023000059/hd-20230129.htm) |
-| 2023 | 2024-01-28 | 2024-03-13 | [hd-20240128.htm](https://www.sec.gov/Archives/edgar/data/354950/000035495024000062/hd-20240128.htm) |
-
-Use a Python environment with `lxml` for the preparation step. On macOS or Linux, run the following from this directory after saving the filings.
+The example generates fictitious filings, prices and decisions locally. After installing dependencies, the analysis runs offline without an API key. On macOS or Linux use
 
 ```sh
 python3 -m venv .venv
 . .venv/bin/activate
-python3 -m pip install lxml
-python3 scripts/prepare.py examples/home-depot.json raw/hd-20230129.htm raw/hd-20240128.htm
+python -m pip install -r requirements.txt
+python -B scripts/study.py demo ../example-run
+python -B scripts/robustness.py ../example-run
+python -B scripts/test_release.py
 ```
 
-The script checks issuer identity, fiscal years, consolidated annual USD facts and section boundaries. It creates six text files, two rows of financial inputs and `inputs/HD-2022-2023/case.json`. It stops if that directory already exists. For a repeated agent run, reuse the prepared sources with a fresh output directory. For new source preparation, use a clean copy.
+The demo creates 60 synthetic filings, 48 comparisons, 63 reading-policy results and 66 scored case windows. Inspect `summary.json`, `policies.csv`, `forecasts.csv` and `paired_checks.csv` in the output directory. The example checks the mechanics. The historical findings above come from separate research runs.
 
-## Run in WorkSwarm
+### Reproduce the analysis
 
-Open this directory as the workspace. Load `skills/annual-risk-watchlist/SKILL.md` in the Skills interface or ask the agent to read it directly. WorkSwarm needs a configured model and access to local files and Python. Keep private documents and credentials outside this directory. Paste the following into a fresh conversation.
+| Goal | Starting point | What you need |
+|---|---|---|
+| Verify quotations and financial calculations | [WorkSwarm instructions](skills/annual-risk-watchlist/SKILL.md), [worked case](docs/walkthrough.md) | Two public filings and a configured agent for new readings |
+| Run a new historical study | [Input guide](docs/input-guide.md) and [filing references](examples/filing_links.json) | Authorized local filings, decisions and adjusted closes |
+| Inspect experiments and rerun a frozen study | [Experiment index](docs/experiments.md) and [analysis source](research/) | Corresponding archived inputs for each historical test |
+| Understand the headline numbers | [Method and sample guide](docs/methods.md) and [aggregate verifier](scripts/verify_explorer.py) | This repository for arithmetic checks |
 
-> Read skills/annual-risk-watchlist/SKILL.md and execute it in English for inputs/HD-2022-2023/case.json as of the later filing date. Use only the supplied sources. Create runs/HD-2022-2023 or choose a new suffix if it exists. Read both full Item 1A texts first and save up to three priorities, exact quotes and uncertainties in item1a_only.md before opening Items 7 and 8 or kpis.csv. Preserve this first pass. Compare both years of MD&A and financial statements. Find the consolidated amounts independently in Item 8 before checking the KPI reference. Save watchlist.csv, metrics.csv and review.md in the same new folder. Run python3 scripts/check.py inputs/HD-2022-2023/case.json runs/HD-2022-2023 --require-baseline using your actual run folder. Return the checker output and one example of how the extra evidence changed or confirmed an initial judgment. Note any unresolved issue and any corrections.
+The release includes code, public document references and aggregate results. It excludes raw market data, underlying filings, case-level judgments, model transcripts and personal records. Exact historical re-estimation depends on the original price vintage and saved readings. A new model run can select different evidence. The aggregate website cannot reconstruct the underlying observations.
 
-For the first run, repeat the check locally with the following command.
+## Project and contact
 
-```sh
-python3 scripts/check.py inputs/HD-2022-2023/case.json runs/HD-2022-2023 --require-baseline
-```
+The filing workflow uses [openJiuwen / JiuwenSwarm](https://github.com/openJiuwen-ai/jiuwenswarm). AI tools assisted with programming, document review and writing. Keep credentials, private inputs and generated results outside the repository.
 
-Expect two fiscal years and four verified annual metric values. Quote and watchlist counts depend on the evidence. Divide consolidated gross profit and operating income by net sales, multiply by 100 and round once to two decimals. Compute year-over-year percentage-point changes using the unrounded rates.
+**For educational purposes only.** This research provides no investment advice. For questions, corrections or permission requests, contact [zxucz@connect.ust.hk](mailto:zxucz@connect.ust.hk).
 
-The checker verifies literal quotes, section IDs, fiscal-year references and arithmetic against the supplied KPI data. It verifies file hashes for manifests produced by this version of the preparer. Older manifests without hashes still work. The flag requires a nonempty first-pass file. Omit it only for a workflow without a requested baseline. Preserve the conversation or recording to show reading order, tool calls, corrections and the model and WorkSwarm versions displayed. A reader must judge financial relevance, timing, causal attribution and coverage of the source material. Matching hashes establish consistency with the prepared files, not independent validation of the filing.
-
-## Verify the Home Depot margins independently
-
-In the Home Depot example, run this additional check after the main checker. If you used a different output folder, replace the last argument.
-
-```sh
-python3 -B verify_filings.py inputs/HD-2022-2023 runs/HD-2022-2023
-```
-
-This check reads the two Item 8 earnings statements directly. It compares the 2022 figures with the comparative column for 2023, reconciles operating income to gross profit less expenses and checks both annual margins against the run. It also locates each saved quotation in its source. The statement layout and fiscal years in this check are specific to this Home Depot example. Adapt the statement parser before applying it elsewhere.
-
-Keep local data and outputs in a private working copy. Share only the supplied source files, example descriptor and documentation.
-
-## Adapt to another issuer
-
-Copy `examples/home-depot.json`, update issuer identifiers and both filing records, and supply consecutive annual filings. The extractor supports the heading and financial-tag conventions of the example. Other formats may require manually prepared inputs. A compatible manifest uses `prior`, `current`, `filings`, `kpis` and `sources`. Use package-relative paths and six source IDs of the form `YEAR-1A`, `YEAR-7` and `YEAR-8`. Use exactly one row per year and the same consolidated scope and units. The default KPI fields are `fy,net_sales,gross_profit,operating_income`. The prepared example includes period and unit metadata.
-
-## Attribution and reuse
-
-Prepared for HKUST IEDA4000H with AI assistance for software and documentation. The agent workflow uses [openJiuwen / JiuwenSwarm](https://github.com/openJiuwen-ai/jiuwenswarm). The synthetic example is fictional. The acquisition links point to public issuer filings on SEC EDGAR. Third-party content and software retain their respective rights. The original code and writing are reserved to their authors pending the owner's choice of license. This directory excludes downloaded filings, prepared source data, private runs and answer files.
+© 2026 Filing Risk Review. All rights reserved for original materials. [Rights and third-party attribution](NOTICE.md).

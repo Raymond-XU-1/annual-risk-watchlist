@@ -1,0 +1,26 @@
+{
+  "add_sources.py": [
+    "404c4a444a088f9244839e5c837fe8f4e6bcb75b2fc6efd9b3c1973d66ff6345",
+    "5fc853be389acfa157b862b400086619a04fc5011fe46b960cd893921e0a9256"
+  ],
+  "readers/alpha/scripts/common.py": [
+    "7bce4612cfd45f292a0a68c1006f556f6647602dd68d60aa8cfeba0884da8135",
+    "3c2c7d5b3796baa42302885d67d3e47c707e13e1e9c8a7525519a98dfe2796cb"
+  ],
+  "readers/alpha/scripts/verify.py": [
+    "2cb813191ddbcbce7dd03a4c8468f678cc25103f49876cc551520ee56021d76c",
+    "084bf6f0dd52b00dd5ede67255d0b62de9e00a26ec415cdea40143ff4ec824a4"
+  ],
+  "readers/alpha/scripts/extra/common.py": [
+    "d4092a0ab6d5cff572545b762a971e301f1730521f79f5e5869fa522711c8144",
+    "ca0a7c9afe6cd61cc7466834caafe4cd6006458cfd90dcc4e422d632f37bf8aa"
+  ],
+  "readers/alpha/scripts/scan.py": [
+    "13f637d5fdae4bf62afcc640df943071d297c13147079802226b5552f880562d",
+    "e65f9fcb57fad0eec6d541eabe1414a799a8170b359e23357355e83008a55d5e"
+  ],
+  "readers/beta/scripts/anchors.py": [
+    "5deb8fee643248ba40e421bc89e7cd2bca68df9af1287e7ab40f7fb0fd83e81b",
+    "59c9fcbd8761358c05945b7a87a9b47759ae9293b48bd79e1705e969ef9f7502"
+  ]
+}

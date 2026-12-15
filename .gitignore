@@ -1,0 +1,38 @@
+# Local filings, agent runs and offline copies
+/raw/
+/inputs/
+/runs/
+/outputs/
+/data/
+/study.html
+*.log
+# Secrets and environments
+.env
+.env.*
+.venv/
+venv/
+*.pem
+*.key
+__pycache__/
+*.py[cod]
+.DS_Store
+# Local source data, credentials and derived panels
+*.csv
+*.tsv
+*.parquet
+*.npy
+*.npz
+*.pickle
+*.pkl
+*.jsonl
+*.xls*
+*.txt
+!requirements.txt
+*.pdf
+*.zip
+*.htm
+*.sqlite*
+*.db
+*.env
+**/local_inputs/
+**/local_runs/

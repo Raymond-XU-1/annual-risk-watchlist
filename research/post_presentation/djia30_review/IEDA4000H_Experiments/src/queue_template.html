@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Annual risk review | IEDA4000H</title>
+<style>
+:root{--ink:#142c3d;--quiet:#50667a;--accent:#006e61;--bg:#f3f5f3;--line:#dce3e2;--wash:#e2f3ee}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}header{background:var(--ink);color:white;border-bottom:4px solid #26aa92}.wrap{max-width:1300px;margin:auto;padding:22px 4%}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}small,.tag,th,label{font-size:12px;font-weight:600}small{letter-spacing:1.45px;color:#93dfcc}h1,h2{font-family:Georgia,serif;font-weight:400;margin:4px 0 6px;line-height:1.18}h1{font-size:clamp(26px,3vw,38px)}h2{font-size:24px}p{margin:7px 0 12px}header p{color:#d2e0e8;margin:0}label{display:grid;gap:5px;color:var(--quiet)}.controls{display:flex;align-items:end;gap:13px;flex-wrap:wrap;margin-bottom:18px}button,select,input{border:1px solid #b7c7c8;border-radius:5px;background:white;padding:9px;color:var(--ink);font:inherit;font-size:14px;min-height:39px;cursor:pointer}input{cursor:text;width:120px}button{font-weight:600;border-color:var(--accent);color:var(--accent)}button:hover{background:var(--wash)}button.main{background:var(--accent);color:white;padding-inline:15px}label.tick{display:flex;align-items:center;gap:6px;font-size:13px;min-height:39px}.tick input{width:17px;accent-color:var(--accent);margin:0}section,article{background:white;border:1px solid var(--line);border-radius:8px;overflow:hidden}.cols{display:grid;grid-template-columns:1.2fr 1fr;gap:20px;align-items:start}article{padding:21px}.tag{letter-spacing:1px;text-transform:uppercase;color:var(--accent)}.note{font-size:13px;color:var(--quiet)}.sectionHead{padding:16px 18px 10px}.scroll{max-height:625px;overflow:auto}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th{font-weight:500;background:#ecf1f1;position:sticky;top:0;text-align:left;color:var(--quiet)}th,td{padding:10px 12px;white-space:nowrap;border-bottom:1px solid var(--line);font-size:13px}td:first-child{color:var(--quiet)}tr.sel td{background:var(--wash)}tbody tr:last-child td{border-bottom:0}#list tr{cursor:pointer}#list tr:hover{background:#f1f8f7}td b{font-size:14px}td button{margin:0;padding:0;min-height:0;border:none;background:transparent}.num{text-align:right}a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}a+ a{margin-left:15px}.metric{font-variant-numeric:tabular-nums;color:var(--accent);font-weight:700}.line{height:6px;background:#e9efed;border-radius:4px;overflow:hidden;min-width:60px}.line i{display:block;background:#07806d;height:100%;border-radius:4px}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:6px;overflow:hidden;margin:15px 0}.stats div{background:#f9fbfa;padding:10px 12px;color:var(--quiet);font-size:13px}.stats strong{display:block;font-size:21px;color:var(--ink)}h3{font-size:15px;margin:20px 0 8px}hr{border:0;border-top:1px solid var(--line);margin:16px 0}.flag{padding:12px 14px;background:#eaf5f0;color:#154a41;border-left:3px solid var(--accent);font-size:14px;margin:14px 0}.quiet{font-style:italic;color:#65727c}#compare{margin-bottom:18px}#compare .comp{display:grid;grid-template-columns:170px 1fr 210px;gap:12px;align-items:center;margin:7px 0;font-size:13px}.comp .line{height:12px}details{margin:19px 0;color:var(--quiet);font-size:13px}summary{font-weight:bold;cursor:pointer}#focus{overflow:auto}#focus th,#focus td{padding:8px 7px}#focus table{min-width:265px}#focus td:not(:first-child){text-align:right}#focus th:not(:first-child){text-align:right}#count{font-weight:600;color:var(--accent)}[hidden]{display:none!important}
+@media(max-width:900px){.cols{grid-template-columns:1fr}.scroll{max-height:340px}#compare .comp{grid-template-columns:122px 1fr}#compare .comp>span:last-child{grid-column:1/-1}article{padding:14px}th,td{padding:9px}.wrap{padding:16px 3%}.controls{gap:9px}}
+</style></head><body>
+<header><div class="wrap"><div class="top"><small>IEDA4000H &nbsp; / &nbsp; 10-K REVIEW</small><small>DJIA 30 &nbsp; · &nbsp; 2022–2026</small></div><h1>Which filings should we read first?</h1><p>Rank annual comparisons, inspect the filings and test whether the evidence changed the forecast.</p></div></header>
+<main class="wrap"><div class="controls">
+<label>Filing cohort<select id="period"><option value="later">2025 onward</option><option value="all">All after warm-up</option><option>2023</option><option>2024</option><option>2025</option><option>2026</option></select></label>
+<label>Rank by<select id="method"><option value="score">New text score</option><option value="old">Original text score</option><option value="p">Prior volatility</option></select></label>
+<label>Reading budget<select id="budget"><option>5</option><option>10</option><option selected>20</option><option>30</option><option value="999">All</option></select></label>
+<label>Ticker<input type="search" placeholder="e.g. HD" id="ticker" maxlength="8"></label>
+<label class="tick"><input type="checkbox" id="one">One per issuer</label>
+<button id="reveal" class="main">Reveal outcomes</button><button id="clear">Reset</button>
+</div>
+<article id="compare" hidden></article>
+<div class="cols"><section><div class="sectionHead"><div class="top"><span class="tag">Reading queue</span><span id="count"></span></div><p class="note">Select a ticker to inspect its filing pair. A score is a ranking signal, not a probability.</p></div><div class="scroll"><table><thead><tr><th>Rank</th><th>Ticker</th><th>Filed</th><th id="col">Score</th><th>Judgment</th></tr></thead><tbody id="list"></tbody></table></div></section><article id="focus"></article></div>
+<details><summary>How the sample, ranking and forecast comparison work</summary>
+<p>Data are historical. There are 119 adjacent pairs. Eight warm-up observations leave 111 with prior-only text ranks. All filings on a given day share the earlier reference set. “2025 onward” has 49 pairs, including six uncertain reviews. Choose a calendar cohort to simulate an end-of-period reading budget. The complete 2026 filing year is not available. Earlier records are tabulated after the fact and the comparison set was previously explored.</p>
+<p>We normalize year references and drop repeated sentences. The score equally weights two composites of percentile ranks. One counts realized assertions, issuer consequences, specific amounts and transitions from earlier warnings. The other measures evidence in the four strongest sentences, total evidence and density. We selected this combination by AUC using filings before 2025. The original score averages paragraph changes and changes in realization language. Prior volatility is annualized over 63 trading days.</p>
+<p>Labels are previous AI-assisted judgments. An uncertain review remains a used slot. The score uses filing text alone. Counts are mechanical cues, not verified events. Historical forecasts require definite labels and at least eight matured outcomes. The short target is the 21-session change in annualized stock volatility less the corresponding SPY change, in percentage points. The medium target is annualized stock volatility in sessions 22–63, in percent. Price rules are selected on earlier errors only. The simulated threshold uses the evidence model for scores at or above 0.80 and the price-plus-text model otherwise. Both were trained on previously labeled examples. Changing the reading budget does not refit the models or change the threshold.</p>
+<p>Panel IDs retain the archive's calendar labels. Use the filed dates and linked 10-Ks to identify issuer fiscal periods. Links open SEC filings on request. The rest of this page runs offline.</p></details>
+<p class="note">Historical research exercise · AI-assisted labels · Click a filing link only if you want to visit SEC EDGAR.</p>
+</main>
+<script>
+const data=/*DATA*/;
+const $=id=>document.getElementById(id);
+const names={p:'Prior volatility',old:'Original text score',score:'New text score'};
+let exposed=false,selected='',queue=[];
+function source(){const p=$('period').value,t=$('ticker').value.toUpperCase().trim();return data.filter(x=>(p==='all'||(p==='later'?x.f>='2025':x.f.startsWith(p)))&&x.t.startsWith(t))}
+function ranked(k){let q=source().sort((a,b)=>b[k]-a[k]||(a.id<b.id?-1:a.id>b.id?1:0));if($('one').checked){const seen=new Set();q=q.filter(x=>!seen.has(x.t)&&seen.add(x.t))}return q.slice(0,Number($('budget').value))}
+const meter=p=>'<div class="line"><i style="width:'+Math.max(0,Math.min(100,p))+'%"></i></div>';
+const status=k=>({yes:'Yes',no:'No',review:'Uncertain'})[k];
+function render(){
+ const m=$('method').value;queue=ranked(m);
+ if(!queue.some(x=>x.id===selected))selected=queue.length?queue[0].id:'';
+ $('count').textContent=queue.length+' of '+source().length+' pairs';
+ $('col').textContent=m==='p'?'Volatility':'Score';
+ $('reveal').textContent=exposed?'Hide outcomes':'Reveal outcomes';
+ $('compare').hidden=!exposed||!queue.length;
+ $('compare').innerHTML=!exposed?'':'<span class="tag">Original AI-assisted judgments · same budget</span>'+Object.keys(names).map(k=>{const a=ranked(k),y=a.filter(x=>x.lab==='yes').length,u=a.filter(x=>x.lab==='review').length;return '<div class="comp"><span>'+names[k]+'</span>'+meter(100*y/Math.max(1,a.length))+'<span><b>'+y+' of '+a.length+' positive</b> · '+u+' uncertain</span></div>'}).join('');
+ $('list').innerHTML=queue.map((x,i)=>'<tr data-i="'+i+'" class="'+(x.id===selected?'sel':'')+'"><td>'+(i+1)+'</td><td><button>'+x.t+'</button></td><td>'+x.f+'</td><td><span class="metric">'+(m==='p'?x.p.toFixed(2)+'%':x[m].toFixed(3))+'</span>'+meter(m==='p'?x.p:x[m]*100)+'</td><td>'+(exposed?status(x.lab):'Hidden')+'</td></tr>').join('');
+ const x=queue.find(r=>r.id===selected);
+ if(!x){$('focus').innerHTML='<h2>No filing pairs</h2><p>Change the cohort or clear the ticker filter.</p>';return}
+ let h='<div class="tag">Annual comparison</div><h2>'+x.t+' &nbsp;·&nbsp; '+x.f+'</h2><p><a href="'+x.prior+'" target="_blank" rel="noopener noreferrer">Earlier 10-K ↗</a><a href="'+x.latest+'" target="_blank" rel="noopener noreferrer">Later 10-K ↗</a></p><p class="note">Filed '+x.start+' and '+x.f+' · '+x.reads+' earlier pairs for ranking</p>';
+ h+='<div class="stats">'+['Changed sentences','Past-event cues','Issuer effects','Amount cues'].map((k,i)=>'<div><strong>'+x.counts[i]+'</strong>'+k+'</div>').join('')+'</div>';
+ h+='<p>New text score &nbsp; <b>'+x.score.toFixed(3)+'</b></p>'+meter(x.score*100);
+ h+='<div class="flag">'+(x.score>=.8?'Score ≥ 0.80. Route to evidence review.':'Score below 0.80. Use the text model in the threshold simulation.')+'</div>';
+ if(!exposed){h+='<h3>Questions before reading the answers</h3><p>Did the earlier filing describe the same exposure? Did the later filing identify a new operating or financial consequence? Check for an earlier occurrence and retain uncertainty if timing is ambiguous.</p>'}
+ else{h+='<h3>Historical judgment · '+status(x.lab)+'</h3>';
+ if(x.check)h+='<p class="note">Second AI reading · '+status(x.check[0])+'<br>After evidence comparison · '+status(x.check[1])+'</p><p>'+x.check[2]+'</p>';
+ if(x.fs.some(Boolean)){h+='<h3>Forecast versus outcome</h3><table><thead><tr><th>Method</th><th>1–21 (pp)</th><th>22–63 (%)</th></tr></thead><tbody>'+['Price only','Price + text','Agent evidence','Threshold rule','Observed'].map((s,i)=>'<tr><td>'+s+'</td>'+x.fs.map(q=>'<td>'+(q?q[i].toFixed(3):'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table><p class="note">Short and medium windows have different targets. See the method notes below.</p>'}
+ else h+='<p class="note">No matched forecast for this pair. The original eligibility or training minimum was not met.</p>'}
+ $('focus').innerHTML=h;
+}
+$('list').onclick=e=>{let tr=e.target.closest('tr');if(tr){selected=queue[Number(tr.dataset.i)].id;render()}};
+for(const id of ['period','method','one','budget','ticker'])$(id).oninput=()=>{selected='';render()};
+$('reveal').onclick=()=>{exposed=!exposed;render()};
+$('clear').onclick=()=>{$('period').value='later';$('budget').value='20';$('method').value='score';$('ticker').value='';$('one').checked=false;exposed=false;selected='';render()};
+render();
+</script></body></html>

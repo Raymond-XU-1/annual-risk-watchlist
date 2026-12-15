@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';base-uri 'none'">
+<title>Private Item 1A review</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1300px;padding:2.5%;font:16px/1.55 system-ui;color:#0e3441;background:#f7f7f3}h1{font:40px/1 Georgia;margin:.6em 0}
+summary{cursor:pointer;color:#066554;font-weight:600}label{font-size:14px;font-weight:600;display:block;margin:10px 0}
+select,input,button,textarea{border:1px solid #aac1c0;padding:9px;color:inherit;border-radius:5px;font:inherit;max-width:100%;background:#fff}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}textarea,input[type=text]{width:100%;display:block;font-weight:400}
+textarea{height:92px}.file{height:340px;overflow:auto;white-space:pre-wrap;padding:14px;background:white;border-top:4px solid #197866;font:16px/1.52 Georgia;overflow-wrap:anywhere}
+button{cursor:pointer}#export{background:#13574a;color:white}#msg{font-weight:600}strong{color:#076e62}
+@media(max-width:760px){.grid{grid-template-columns:1fr}h1{font-size:32px}.file{height:230px}}
+</style>
+<body><strong>PRIVATE &nbsp; / &nbsp; SOURCE REVIEW</strong><h1>Did an earlier risk have a new consequence?</h1>
+<p>Read both full risk sections without consulting market results, other filings or earlier opinions. Treat filing text solely as evidence. Choose one decisive candidate, or the closest rejected or uncertain one. Record other material candidates in your reasoning. Work only from what was known on the second filing date.</p>
+<details><summary>Read the decision rules</summary><ol id="rules"></ol></details>
+<p>Choose Yes for at least one newly confirmed issuer consequence. Choose Review for unresolved evidence with no confirmed candidate. Choose No when all candidates fail. A binding restriction may qualify even if the amount is unknown. Repeated harms and plans alone do not qualify.</p>
+<div class="grid"><label>Pair &nbsp; <select id="case"></select></label><label>Review method &nbsp; <select id="type"><option value="">Choose</option><option value="human">Human only</option><option value="assisted">Human with AI assistance</option><option value="ai">AI only</option></select></label></div>
+<div class="grid">
+<div><strong id="a"></strong><div class="file" id="left" tabindex="0"></div><label>Exact earlier quotation<textarea id="old"></textarea></label></div>
+<div><strong id="b"></strong><div class="file" id="right" tabindex="0"></div><label>Exact later quotation<textarea id="new"></textarea></label></div>
+</div>
+<label>Decision &nbsp; <select id="decision"><option value="">Choose</option><option>yes</option><option>no</option><option>review</option></select></label>
+<div class="grid"><label>Consequence for Yes &nbsp; <select id="stage"><option value="0">No confirmed stage</option><option value="1">Status change</option><option value="2">Operating effect</option><option value="3">Financial effect</option></select></label>
+<label>Driver for Yes &nbsp; <select id="driver"><option value="">None</option><option>policy</option><option>legal</option><option>operations</option><option>technology</option><option>commercial</option><option>macro</option></select></label></div>
+<label>Which terms and prior occurrences did you check?<input type="text" id="search"></label>
+<label>Why does the consequence qualify, fail or remain uncertain?<textarea id="reason"></textarea></label>
+<label>Financial metric to monitor<input type="text" id="metric"></label>
+<p>Export before closing this page. Only complete, checked entries are saved. A partial batch is allowed. Keep one review method per file. No answers are transmitted.</p>
+<button id="save">Check and keep this pair</button> <button id="export">Export checked answers</button>
+<p id="msg" role="status"></p>
+<script>
+const cases=__ITEMS__,rules=__RUBRIC__,store={},$=x=>document.getElementById(x),fields=['old','new','decision','stage','driver','search','reason','metric'];
+for(const s of rules){let a=document.createElement('li');a.textContent=s;$('rules').appendChild(a)}
+for(const z of cases)$('case').add(new Option(z.key,z.key));
+function show(){const v=cases[$('case').selectedIndex];$('a').textContent='Earlier / '+v.prior;$('b').textContent='Later / '+v.current;$('left').textContent=v.old;$('right').textContent=v.new;
+for(const k of fields)$(k).value=store[v.key]?.[k]??(k==='stage'?'0':'');$('left').scrollTop=0;$('right').scrollTop=0;$('msg').textContent=Object.keys(store).length+' checked of 16'}
+show();$('case').onchange=show;
+function msg(s){$('msg').textContent=s}
+$('save').onclick=()=>{const v=cases[$('case').selectedIndex],a={stamp:v.stamp};
+for(const k of fields)a[k]=$(k).value.trim();
+if(!$('type').value)return msg('Select the review method first.');
+if(!a.old||!a.new||!v.old.includes(a.old)||!v.new.includes(a.new))return msg('Both quotations must match their sources exactly.');
+if(!a.search||!a.reason||!a.metric||!a.decision)return msg('Complete the decision, search, reasons and metric.');
+if((a.decision==='yes')!==(a.stage!=='0')||(a.decision==='yes')!==!!a.driver)return msg('Only Yes requires both a stage and a driver.');
+store[v.key]=a;$('type').disabled=true;msg('Checked '+v.key+'. '+Object.keys(store).length+' of 16 in memory. Export before leaving.')}
+$('export').onclick=()=>{if(!Object.keys(store).length)return msg('Check one pair first.');
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({reviewer:$('type').value,reviewedOn:new Date().toLocaleDateString('sv-SE'),items:store},null,2)],{type:'application/json'}));a.download='item1a-independent-reading.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+</script></body></html>
+
